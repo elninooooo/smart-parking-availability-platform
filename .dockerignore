@@ -1,0 +1,4 @@
+**
+!target/
+!target/parking.jar
+!Dockerfile

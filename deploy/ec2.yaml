@@ -1,0 +1,112 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Private Smart Parking sandbox on one EC2 instance with Session Manager access
+Parameters:
+  Vpc:
+    Type: AWS::EC2::VPC::Id
+  Subnet:
+    Type: AWS::EC2::Subnet::Id
+    Description: Subnet in the selected VPC with a route to an Internet gateway
+  ReleaseSHA:
+    Type: String
+    AllowedPattern: '[a-f0-9]{64}'
+  Image:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+Resources:
+  Release:
+    Type: AWS::S3::Bucket
+    Properties:
+      OwnershipControls:
+        Rules: [{ObjectOwnership: BucketOwnerEnforced}]
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: DiscardInstaller
+            Status: Enabled
+            ExpirationInDays: 1
+  Access:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: ec2.amazonaws.com}
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub 'arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore'
+      Policies:
+        - PolicyName: FetchRelease
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub '${Release.Arn}/app.tar.gz'
+  Profile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref Access]
+  PrivateGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      VpcId: !Ref Vpc
+      GroupDescription: No inbound ports. Connect through SSM.
+  Host:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref Image
+      InstanceType: t3.small
+      CreditSpecification: {CPUCredits: standard}
+      MetadataOptions:
+        HttpTokens: required
+        HttpPutResponseHopLimit: 1
+      InstanceInitiatedShutdownBehavior: stop
+      IamInstanceProfile: !Ref Profile
+      NetworkInterfaces:
+        - AssociatePublicIpAddress: true
+          DeviceIndex: '0'
+          SubnetId: !Ref Subnet
+          GroupSet: [!Ref PrivateGroup]
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            VolumeType: gp3
+            Encrypted: true
+            VolumeSize: 16
+            DeleteOnTermination: true
+      Tags:
+        - Key: Name
+          Value: !Ref AWS::StackName
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euo pipefail
+          umask 022
+          # Limit the first session. Stopped volumes still cost money.
+          shutdown -h +120
+          systemctl enable --now amazon-ssm-agent
+          dnf install -y docker
+          systemctl enable --now docker
+          mkdir -p /usr/local/lib/docker/cli-plugins /opt/parking
+          cd /opt/parking
+          curl -fsSL --retry 4 https://github.com/docker/compose/releases/download/v2.39.4/docker-compose-linux-x86_64 -o compose-bin
+          echo "7af95166a730b87e172d4fc9aefea8725d3c6c7327d59149267b452114ddb7d4  compose-bin" | sha256sum -c -
+          install -m 755 compose-bin /usr/local/lib/docker/cli-plugins/docker-compose
+          for i in $(seq 1 150); do
+            if aws s3 cp 's3://${Release}/app.tar.gz' app.tar.gz --region '${AWS::Region}' --only-show-errors; then break; fi
+            sleep 5
+          done
+          echo "${ReleaseSHA}  app.tar.gz" | sha256sum -c -
+          tar -xzf app.tar.gz
+          chmod 644 target/parking.jar
+          bash launch.sh
+Outputs:
+  HostId:
+    Value: !Ref Host
+  StagingBucket:
+    Value: !Ref Release

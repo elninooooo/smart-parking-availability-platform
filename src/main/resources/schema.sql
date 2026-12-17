@@ -1,0 +1,24 @@
+CREATE TABLE IF NOT EXISTS lots (
+  id INT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  district VARCHAR(80) NOT NULL,
+  revision BIGINT NOT NULL DEFAULT 1,
+  pending BOOLEAN NOT NULL DEFAULT TRUE
+);
+CREATE TABLE IF NOT EXISTS sensors (
+  id INT PRIMARY KEY,
+  lot_id INT NOT NULL,
+  occupied BOOLEAN NOT NULL,
+  seq BIGINT NOT NULL DEFAULT 0,
+  FOREIGN KEY (lot_id) REFERENCES lots(id)
+);
+CREATE TABLE IF NOT EXISTS bookings (
+  id VARCHAR(36) PRIMARY KEY,
+  lot_id INT NOT NULL,
+  driver VARCHAR(36) NOT NULL,
+  active_driver VARCHAR(36),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  cancelled_at TIMESTAMP NULL,
+  UNIQUE (lot_id, active_driver),
+  FOREIGN KEY (lot_id) REFERENCES lots(id)
+);

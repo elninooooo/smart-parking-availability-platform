@@ -1,0 +1,20 @@
+services:
+  app:
+    mem_limit: 570m
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms96m -Xmx280m -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xss512k"
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
+      SERVER_TOMCAT_THREADS_MAX: "24"
+  kafka:
+    mem_limit: 520m
+    environment:
+      KAFKA_HEAP_OPTS: "-Xms128m -Xmx256m"
+      KAFKA_JVM_PERFORMANCE_OPTS: "-XX:+UseSerialGC -XX:ActiveProcessorCount=2"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/9092'"]
+  mysql:
+    mem_limit: 370m
+    command: ["--performance-schema=OFF", "--innodb-buffer-pool-size=64M", "--max-connections=30"]
+  redis:
+    mem_limit: 48m
+    command: ["redis-server", "--maxmemory", "24mb", "--maxmemory-policy", "allkeys-lru"]

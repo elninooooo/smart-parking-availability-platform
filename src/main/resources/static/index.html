@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parkline · Garage availability</title>
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header><div class="wrap"><strong><b>P</b> Parkline</strong><span id="status">Connecting…</span></div></header>
+<main class="wrap">
+  <section class="heading">
+    <div><small>City parking &nbsp; / &nbsp; Demo</small><h1>Find a space</h1></div>
+    <div class="total"><strong id="available">–</strong> <span id="capacity">spaces available</span></div>
+  </section>
+  <div class="grid">
+    <section>
+      <label>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
+        <input type="search" id="query" placeholder="Search garages or districts" aria-label="Search garages or districts">
+      </label>
+      <div id="list" aria-label="Garages"></div>
+    </section>
+    <section id="detail" hidden>
+      <small id="district"></small><h2 id="name"></h2>
+      <div class="lot">
+        <div id="bays"></div>
+        <div class="legend"><span>Empty</span><span>Occupied</span></div>
+      </div>
+      <div class="stats">
+        <div>Available<strong id="open"></strong></div>
+        <div>Occupied<strong id="taken"></strong></div>
+        <div>Reserved<strong id="held"></strong></div>
+      </div>
+      <button id="book">Reserve a space</button>
+      <p>Reservations hold capacity in this garage. Choose any empty space when you arrive.</p>
+    </section>
+  </div>
+  <p id="message" role="status"></p>
+  <footer>Simulated sensor data &nbsp; · &nbsp; Refreshes every 4 seconds</footer>
+</main>
+</body></html>

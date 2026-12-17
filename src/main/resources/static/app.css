@@ -1,0 +1,69 @@
+* {box-sizing:border-box}
+:root {--ink:#162f32;--mint:#a0f1ca;--sub:#586e70;--line:#dbe4e1}
+body {margin:0;background:#f4f7f5;color:var(--ink);font:16px "Segoe UI",Arial,sans-serif}
+.wrap {width:min(1030px,92%);margin:auto}
+header {background:#fff;border-bottom:1px solid var(--line)}
+header .wrap,.heading,.row,.stats,.total,.legend,label {display:flex;align-items:center}
+header .wrap,.heading {justify-content:space-between}
+header .wrap {height:74px}
+header strong {font-size:23px;letter-spacing:-1px}
+b {display:inline-grid;place-items:center;border-radius:11px;width:38px;height:38px}
+header b {background:var(--ink);color:var(--mint);margin-right:6px}
+#status,.legend {font-size:14px}
+#status:before,.legend span:before {content:"";display:inline-block;background:#e19843;border-radius:50%;width:9px;height:9px;margin-right:8px}
+#status.live:before {background:#169865;box-shadow:0 0 0 4px #dff6e8}
+.heading {margin:38px 0 26px;align-items:flex-end}
+small {font:600 12px "Segoe UI",Arial,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:var(--sub)}
+h1,h2 {margin:4px 0 0;line-height:1.15;letter-spacing:-.045em}
+h1 {font-size:clamp(36px,5vw,52px)}
+h2 {font-size:30px}
+.total {gap:10px;color:var(--sub);font-size:15px}
+.total strong {font-size:33px;color:var(--ink)}
+.grid {display:grid;grid-template-columns: 1fr 1.18fr;gap:24px;align-items:start}
+label,.row,#detail {background:white;border:1px solid var(--line);border-radius:16px}
+button,input {font:inherit;color:inherit}
+label {padding:0 17px;gap:10px;color:var(--sub)}
+label:focus-within {outline:2px solid #348b76}
+input {border:0;outline:0;padding:16px 0;width:100%;background:none}
+button {cursor:pointer;width:100%}
+.row {margin-top:12px;text-align:left;padding:20px 17px;gap:14px;min-height:98px}
+.row:hover {border-color:#7da69c}
+.row[aria-pressed=true] {background:#e2f7ec;border-color:#21805d;box-shadow:inset 0 0 0 1px #21805d}
+.row b {background:#eff3f2;font:600 15px monospace;flex:none}
+.row[aria-pressed=true] b {background:var(--ink);color:white}
+.row strong {font-size:18px;letter-spacing:-.4px}
+.row span {display:block;color:var(--sub);font-size:14px;margin-top:5px}
+em {margin-left:auto;color:#146549;font:600 14px "Segoe UI",Arial;white-space:nowrap}
+.few {color:#965114}
+#detail {padding:26px;box-shadow:0 6px 26px #18463d08}
+.lot {background:var(--ink);padding:18px 20px 13px;border-radius:12px;margin-top:19px}
+#bays {display:grid;grid-template-columns:repeat(5,1fr);gap:30px 9px;position:relative}
+#bays:before {content:"";position:absolute;width:100%;top:50%;border-top:2px dashed #476369}
+#bays span {background:var(--mint);border-radius:6px;display:grid;place-items:center;font:600 15px monospace;height:56px}
+#bays .occupied {color:#c1d3d3;background:repeating-linear-gradient(-45deg,#354f54,#354f54 5px,#3f595e 5px,#3f595e 7px)}
+.legend {color:white;gap:20px;justify-content:center;margin-top:15px;font-size:13px}
+.legend span:before {background:var(--mint);border-radius:2px}
+.legend span+span:before {background:#789296}
+.stats {margin:19px 0;text-align:center;color:var(--sub);font-size:14px}
+.stats div {flex:1}
+.stats div+div {border-left:1px solid var(--line)}
+.stats strong {display:block;color:var(--ink);font-size:27px}
+#book {background:#12654d;border:0;padding:15px;color:white;border-radius:11px;font-weight:bold}
+#book:hover {background:#0b503d}
+#book.cancel {background:#843d30}
+#book:disabled {opacity:.55;cursor:default}
+p,footer {text-align:center;font-size:13px;line-height:1.5;color:var(--sub)}
+p {margin:13px auto 0;max-width:385px}
+footer {margin:24px 0}
+#message:not(:empty) {position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#163437;color:white;padding:14px 22px;border-radius:14px;width:max-content;max-width:94%;font-size:15px}
+@media(max-width:740px) {
+  .grid {grid-template-columns:1fr;gap:16px}
+  .heading {display:block;margin:22px 0 14px}
+  .total {margin-top:6px;gap:5px}
+  .total strong {font-size:18px}
+  .row {min-height:70px;margin-top:7px;padding:12px;gap:10px}
+  .row strong {font-size:16px}
+  #detail {padding:17px}
+  .lot {padding:14px}
+  header .wrap {height:62px}
+}

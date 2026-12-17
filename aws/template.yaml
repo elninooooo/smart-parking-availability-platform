@@ -1,0 +1,54 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Garage summary uploads for authorized clients
+Resources:
+  Reports:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+  SummaryApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: demo
+      EndpointConfiguration: REGIONAL
+      Auth:
+        DefaultAuthorizer: AWS_IAM
+        ApiKeyRequired: true
+        UsagePlan:
+          CreateUsagePlan: PER_API
+          Throttle:
+            BurstLimit: 10
+            RateLimit: 5
+  SaveSummary:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: python3.12
+      CodeUri: src/
+      Handler: handler.handle
+      Timeout: 10
+      Environment:
+        Variables:
+          BUCKET: !Ref Reports
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: s3:PutObject
+              Resource: !Sub '${Reports.Arn}/summaries/*'
+      Events:
+        Upload:
+          Type: Api
+          Properties:
+            RestApiId: !Ref SummaryApi
+            Path: /summaries
+            Method: post
+Outputs:
+  UploadUrl:
+    Value: !Sub 'https://${SummaryApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/demo/summaries'

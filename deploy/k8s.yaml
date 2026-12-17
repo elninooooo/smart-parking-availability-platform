@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: parking
+spec:
+  replicas: 2
+  minReadySeconds: 10
+  progressDeadlineSeconds: 300
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels: {app: parking}
+  template:
+    metadata:
+      labels: {app: parking}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 45
+      containers:
+        - name: parking
+          image: example.invalid/parking:replace-me
+          ports:
+            - {name: http, containerPort: 8080}
+          env:
+            - {name: SPRING_PROFILES_ACTIVE, value: stream}
+          envFrom:
+            - secretRef: {name: parking-config}
+          resources:
+            requests: {cpu: 250m, memory: 384Mi}
+            limits: {cpu: 1, memory: 768Mi}
+          startupProbe:
+            httpGet: {path: /actuator/health/liveness, port: http}
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            httpGet: {path: /actuator/health/readiness, port: http}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /actuator/health/liveness, port: http}
+            periodSeconds: 10
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile: {type: RuntimeDefault}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: parking
+spec:
+  type: ClusterIP
+  selector: {app: parking}
+  ports:
+    - {port: 80, targetPort: http}

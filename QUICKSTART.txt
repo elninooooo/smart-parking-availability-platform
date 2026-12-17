@@ -1,0 +1,13 @@
+Smart Parking Availability Platform | 本地演示版
+
+1. 解压整个文件夹。电脑上需要 Java 17 或更高版本。
+2. 双击 Start-Parking.cmd，等窗口显示 Started ParkingApplication。
+3. 在浏览器中打开 http://127.0.0.1:8080/
+4. 搜索 Eastside，选 Eastgate Station。该停车场初始只剩一个车位。
+5. 点击 Reserve a space。另开无痕窗口，确认同一个停车场显示 Full。
+6. 回到原窗口，刷新后点 Cancel reservation，车位会恢复。
+7. 在启动窗口按 Ctrl+C 结束。此版本使用内存数据库，退出后清空演示数据。
+
+这是重建版，包含 4 个虚构停车场和 40 个模拟传感器。
+如需运行 MySQL、Kafka、Redis 等组件，请参考源码包中的 README.md。
+若系统限制 PowerShell 脚本，可在解压目录使用 Java 17+ 运行 java -jar parking.jar。
